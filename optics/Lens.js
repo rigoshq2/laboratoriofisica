@@ -148,140 +148,188 @@ class Lens extends SceneObject {
     intersectRay(origin, direction, maxDistance) {
         var d = this.diameter / 2;
         var t = this.thickness;
-        var minX = this.position.x - t / 2;
-        var maxX = this.position.x + t / 2;
-        var minY = this.position.y - d;
-        var maxY = this.position.y + d;
+
+        // Transformar a coordenadas locales
+        var cos = Math.cos(-this.rotation);
+        var sin = Math.sin(-this.rotation);
+        var dx = origin.x - this.position.x;
+        var dy = origin.y - this.position.y;
+        var localOriginX = dx * cos - dy * sin;
+        var localOriginY = dx * sin + dy * cos;
+        var localDirX = direction.x * cos - direction.y * sin;
+        var localDirY = direction.x * sin + direction.y * cos;
 
         var hits = [];
 
-        if (Math.abs(direction.x) > 1e-8) {
-            var tLeft = (minX - origin.x) / direction.x;
-            if (tLeft > 5.0 && tLeft < maxDistance) {
-                var y = origin.y + direction.y * tLeft;
-                if (y >= minY && y <= maxY) {
-                    var normal = this.getNormalAtSurface(minX, y, true);
-                    // Asegurar que la normal apunte CONTRA el rayo
-                    if (direction.x * normal.x + direction.y * normal.y > 0) {
-                        normal.x = -normal.x;
-                        normal.y = -normal.y;
-                    }
-                    hits.push({
-                        distance: tLeft,
-                        point: new Vector2(minX, y),
-                        normal: normal,
-                        surface: "left"
-                    });
-                }
-            }
+        // Calcular intersección con superficie izquierda (curva)
+        var leftHit = this.intersectCurvedSurface(localOriginX, localOriginY, localDirX, localDirY, true, d, t, maxDistance);
+        if (leftHit) hits.push(leftHit);
 
-            var tRight = (maxX - origin.x) / direction.x;
-            if (tRight > 5.0 && tRight < maxDistance) {
-                var y = origin.y + direction.y * tRight;
-                if (y >= minY && y <= maxY) {
-                    var normal = this.getNormalAtSurface(maxX, y, false);
-                    // Asegurar que la normal apunte CONTRA el rayo
-                    if (direction.x * normal.x + direction.y * normal.y > 0) {
-                        normal.x = -normal.x;
-                        normal.y = -normal.y;
-                    }
-                    hits.push({
-                        distance: tRight,
-                        point: new Vector2(maxX, y),
-                        normal: normal,
-                        surface: "right"
-                    });
-                }
-            }
-        }
+        // Calcular intersección con superficie derecha (curva)
+        var rightHit = this.intersectCurvedSurface(localOriginX, localOriginY, localDirX, localDirY, false, d, t, maxDistance);
+        if (rightHit) hits.push(rightHit);
 
         if (hits.length === 0) return null;
 
         hits.sort(function(a, b) { return a.distance - b.distance; });
         var hit = hits[0];
+
+        // Convertir punto y normal a coordenadas globales
+        hit.point = this.localToWorld(hit.localPoint.x, hit.localPoint.y);
+        hit.normal = this.rotateVector(hit.localNormal);
+
+        // Asegurar que la normal apunte CONTRA el rayo
+        if (direction.x * hit.normal.x + direction.y * hit.normal.y > 0) {
+            hit.normal.x = -hit.normal.x;
+            hit.normal.y = -hit.normal.y;
+        }
+
         hit.type = "lens_surface";
         hit.object = this;
         hit.lens = this;
         return hit;
     }
 
-    getNormalAtSurface(x, y, isLeftSurface) {
-        var d = this.diameter / 2;
+    intersectCurvedSurface(ox, oy, dx, dy, isLeft, d, t, maxDist) {
         var R = this.radiusOfCurvature;
-        
-        var maxD = Math.min(d, R * 0.95);
-        
-        // CAMBIO: Radio específico para cada superficie (importante para meniscos)
         var surfaceR = R;
         var curve = 0;
-        
+
+        // Determinar curvatura y radio de esta superficie
         switch (this.lensType) {
             case "biconvex":
-                curve = isLeftSurface ? 1 : 1;
+                curve = 1;
                 break;
             case "biconcave":
-                curve = isLeftSurface ? -1 : -1;
+                curve = -1;
                 break;
             case "plano-convex":
-                curve = isLeftSurface ? 0 : 1;
+                curve = isLeft ? 0 : 1;
                 break;
             case "plano-concave":
-                curve = isLeftSurface ? 0 : -1;
+                curve = isLeft ? 0 : -1;
                 break;
             case "convex-meniscus":
-                curve = isLeftSurface ? 1 : -1;
-                if (!isLeftSurface) surfaceR = R * 1.5;
+                curve = isLeft ? 1 : -1;
+                if (!isLeft) surfaceR = R * 1.5;
                 break;
             case "concave-meniscus":
-                curve = isLeftSurface ? -1 : 1;
-                if (isLeftSurface) surfaceR = R * 0.7;
+                curve = isLeft ? -1 : 1;
+                if (!isLeft) surfaceR = R * 0.7;
                 break;
         }
-        
+
+        // Superficie plana
         if (curve === 0) {
-            return new Vector2(isLeftSurface ? -1 : 1, 0);
+            var planeX = isLeft ? -t/2 : t/2;
+            if (Math.abs(dx) < 1e-8) return null;
+            var tHit = (planeX - ox) / dx;
+            if (tHit < 0.1 || tHit > maxDist) return null;
+            var hitY = oy + dy * tHit;
+            if (Math.abs(hitY) > d) return null;
+            return {
+                distance: tHit,
+                localPoint: {x: planeX, y: hitY},
+                localNormal: new Vector2(isLeft ? -1 : 1, 0),
+                surface: isLeft ? "left" : "right"
+            };
         }
-        
+
+        // Superficie curva - calcular centro del círculo
+        var centerX, centerY = 0;
         var surfaceMaxD = Math.min(d, surfaceR * 0.95);
         var offset = Math.sqrt(Math.max(0, surfaceR * surfaceR - surfaceMaxD * surfaceMaxD));
-        
-        var centerY = this.position.y;
-        var centerX;
-        
-        // CAMBIO CLAVE: Para meniscos, ambos centros del mismo lado
-        if (this.lensType === "convex-meniscus") {
-            // Menisco convexo: ambos centros a la DERECHA
-            centerX = x + offset;
-        } else if (this.lensType === "concave-meniscus") {
-            // Menisco cóncavo: ambos centros a la IZQUIERDA
-            centerX = x - offset;
+
+        if (isLeft) {
+            centerX = curve === 1 ? -t/2 + offset : -t/2 - offset;
         } else {
-            // Lentes normales: centros en lados opuestos
-            if (isLeftSurface) {
-                if (curve === 1) {
-                    centerX = x + offset;
-                } else {
-                    centerX = x - offset;
-                }
+            centerX = curve === 1 ? t/2 - offset : t/2 + offset;
+        }
+
+        // Intersección rayo-círculo
+        var ocx = ox - centerX;
+        var ocy = oy - centerY;
+        var a = dx * dx + dy * dy;
+        var b = 2 * (ocx * dx + ocy * dy);
+        var c = ocx * ocx + ocy * ocy - surfaceR * surfaceR;
+        var discriminant = b * b - 4 * a * c;
+
+        if (discriminant < 0) return null;
+
+        var sqrtDisc = Math.sqrt(discriminant);
+        var t1 = (-b - sqrtDisc) / (2 * a);
+        var t2 = (-b + sqrtDisc) / (2 * a);
+
+        // Evaluar ambas intersecciones y elegir la correcta
+        var tHit = null;
+        var bestHitX = null, bestHitY = null;
+
+        // Función para verificar si un punto está sobre el arco visible de la superficie
+        var isOnSurfaceArc = function(hx, hy) {
+            if (Math.abs(hy) > d) return false;
+            if (curve === 1) {
+                // Convexa: el arco abulta hacia afuera del borde
+                if (isLeft) return hx <= -t/2 + 0.1;
+                else return hx >= t/2 - 0.1;
             } else {
-                if (curve === 1) {
-                    centerX = x - offset;
-                } else {
-                    centerX = x + offset;
-                }
+                // Cóncava: el arco abulta hacia adentro del borde
+                if (isLeft) return hx >= -t/2 - 0.1;
+                else return hx <= t/2 + 0.1;
+            }
+        };
+
+        if (t1 > 0.1 && t1 < maxDist) {
+            var x1 = ox + dx * t1;
+            var y1 = oy + dy * t1;
+            if (isOnSurfaceArc(x1, y1)) {
+                tHit = t1; bestHitX = x1; bestHitY = y1;
             }
         }
-        
-        var nx = x - centerX;
-        var ny = y - centerY;
-        
+        if (tHit === null && t2 > 0.1 && t2 < maxDist) {
+            var x2 = ox + dx * t2;
+            var y2 = oy + dy * t2;
+            if (isOnSurfaceArc(x2, y2)) {
+                tHit = t2; bestHitX = x2; bestHitY = y2;
+            }
+        }
+        if (tHit === null) return null;
+
+        var hitX = bestHitX;
+        var hitY = bestHitY;
+
+        // Calcular normal en el punto de intersección
+        var nx = hitX - centerX;
+        var ny = hitY - centerY;
         var len = Math.sqrt(nx * nx + ny * ny);
         if (len > 0) {
             nx /= len;
             ny /= len;
         }
-        
-        return new Vector2(nx, ny);
+
+        return {
+            distance: tHit,
+            localPoint: {x: hitX, y: hitY},
+            localNormal: new Vector2(nx, ny),
+            surface: isLeft ? "left" : "right"
+        };
+    }
+
+    localToWorld(localX, localY) {
+        var cos = Math.cos(this.rotation);
+        var sin = Math.sin(this.rotation);
+        return new Vector2(
+            this.position.x + localX * cos - localY * sin,
+            this.position.y + localX * sin + localY * cos
+        );
+    }
+
+    rotateVector(v) {
+        var cos = Math.cos(this.rotation);
+        var sin = Math.sin(this.rotation);
+        return new Vector2(
+            v.x * cos - v.y * sin,
+            v.x * sin + v.y * cos
+        );
     }
 
     containsPoint(p) {

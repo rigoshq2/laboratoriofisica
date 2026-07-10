@@ -53,7 +53,8 @@ class Scene {
             "Laser":    () => new Laser(),
             "Mirror":   () => new Mirror(),
             "Lens":     (d) => new Lens(d.lensType || "converging"),
-            "Prism":    () => new Prism(),
+            "Prism":    (d) => new Prism(d.prismType || "triangular"),
+            "Protractor": () => new Protractor(),
             "Blocker":  () => new Blocker(),
             "Detector": () => new Detector()
         };

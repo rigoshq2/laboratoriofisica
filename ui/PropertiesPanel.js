@@ -81,9 +81,10 @@ class PropertiesPanel {
             "Mirror": "🪞",
             "CurvedMirror": "🪞",
             "Lens": "🔵",
-            "Prism": "🔺",
+            "Prism": "🔷",
             "Blocker": "⚫",
-            "Detector": "🟢"
+            "Detector": "🟢",
+            "Protractor": "📐"
         };
         return icons[type] || "⚪";
     }
@@ -168,6 +169,11 @@ class PropertiesPanel {
                 html += this.colorField("Color", "prop-color", obj.color);
                 html += this.numberField("Tamaño", "prop-size", obj.size, 1, 10, 500);
                 html += this.numberField("Índice refracción", "prop-n", obj.refractiveIndex, 0.01, 1, 3);
+                html += this.selectField("Tipo", "prop-prismType", obj.prismType, [
+                    { value: "triangular", label: "Triangular" },
+                    { value: "right-triangle", label: "Recto (90°)" },
+                    { value: "plate", label: "Lámina caras paralelas" }
+                ]);
                 break;
 
             case "Blocker":
@@ -184,6 +190,12 @@ class PropertiesPanel {
                         <strong>${(obj.intensity * 100).toFixed(1)}%</strong>
                     </div>
                 `;
+                break;
+
+            case "Protractor":
+                html += this.colorField("Color", "prop-color", obj.color);
+                html += this.numberField("Radio", "prop-radius", obj.radius, 5, 20, 200);
+                html += this.numberField("Ángulo (°)", "prop-angle", obj.angle.toFixed(1), 0.5, -360, 360);
                 break;
         }
 
@@ -339,6 +351,16 @@ class PropertiesPanel {
                 this.bind("prop-color", (v) => obj.color = v);
                 this.bind("prop-size", (v) => obj.size = parseFloat(v));
                 this.bind("prop-n", (v) => obj.refractiveIndex = parseFloat(v));
+                this.bind("prop-prismType", (v) => {
+                    obj.prismType = v;
+                    var names = {
+                        "triangular": "Prisma Triangular",
+                        "right-triangle": "Prisma Recto",
+                        "plate": "Lámina Caras Paralelas"
+                    };
+                    obj.name = names[v] || "Prisma";
+                    this.render();
+                });
                 break;
 
             case "Blocker":
@@ -349,6 +371,12 @@ class PropertiesPanel {
             case "Detector":
                 this.bind("prop-color", (v) => obj.color = v);
                 this.bind("prop-radius", (v) => obj.radius = parseFloat(v));
+                break;
+
+            case "Protractor":
+                this.bind("prop-color", (v) => obj.color = v);
+                this.bind("prop-radius", (v) => obj.radius = parseFloat(v));
+                this.bind("prop-angle", (v) => obj.angle = parseFloat(v));
                 break;
         }
 

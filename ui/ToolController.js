@@ -81,15 +81,24 @@ class ToolController {
                 obj = new Lens("concave-meniscus");
                 break;
 
-            // Otros objetos
-            case "prism":
-                obj = new Prism();
+            // Prismas
+            case "triangular-prism":
+                obj = new Prism("triangular");
+                break;
+            case "right-triangle-prism":
+                obj = new Prism("right-triangle");
+                break;
+            case "plate-prism":
+                obj = new Prism("plate");
                 break;
             case "blocker":
                 obj = new Blocker();
                 break;
             case "detector":
                 obj = new Detector();
+                break;
+            case "protractor":
+                obj = new Protractor();
                 break;
         }
 

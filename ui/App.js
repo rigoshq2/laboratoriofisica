@@ -39,7 +39,6 @@ class App {
 
             this.setupEvents();
             this.engine.start();
-            this.createDemoScene();
             this.updateStatus("RUNNING");
             
             console.log("✅ App inicializada correctamente");
@@ -188,7 +187,7 @@ class App {
                     if (typeof CurvedMirror !== 'undefined') obj = new CurvedMirror(data.mirrorType);
                     break;
                 case "Prism":
-                    if (typeof Prism !== 'undefined') obj = new Prism();
+                    if (typeof Prism !== 'undefined') obj = new Prism(data.prismType || "triangular");
                     break;
                 case "Lens":
                     if (typeof Lens !== 'undefined') obj = new Lens(data.lensType);
@@ -198,6 +197,9 @@ class App {
                     break;
                 case "Detector":
                     if (typeof Detector !== 'undefined') obj = new Detector();
+                    break;
+                case "Protractor":
+                    if (typeof Protractor !== 'undefined') obj = new Protractor();
                     break;
             }
 

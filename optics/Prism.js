@@ -1,10 +1,18 @@
 /**
- * Prisma triangular con refracción correcta
+ * Prisma con refracción correcta — soporta triangular, recto y lámina
  */
 class Prism extends SceneObject {
-    constructor() {
-        super("Prisma");
+    constructor(prismType) {
+        var type = prismType || "triangular";
+        var names = {
+            "triangular": "Prisma Triangular",
+            "right-triangle": "Prisma Recto",
+            "plate": "Lámina Caras Paralelas"
+        };
+        super(names[type] || "Prisma");
+
         this.type = "Prism";
+        this.prismType = type;
         this.size = 60;
         this.refractiveIndex = 1.5;
         this.color = "#81D4FA";
@@ -12,17 +20,38 @@ class Prism extends SceneObject {
     }
 
     /**
-     * Obtiene los 3 vértices del prisma en coordenadas globales
+     * Obtiene los vértices del prisma en coordenadas globales
      */
     getVertices() {
-        var h = this.size * Math.sqrt(3) / 2;
-        var localVertices = [
-            new Vector2(0, -h * 2/3),           // Vértice superior
-            new Vector2(-this.size/2, h * 1/3), // Vértice inferior izquierdo
-            new Vector2(this.size/2, h * 1/3)   // Vértice inferior derecho
-        ];
+        var localVertices;
 
-        // Aplicar rotación
+        if (this.prismType === "plate") {
+            var w = this.size;
+            var h = this.size * 0.7;
+            localVertices = [
+                new Vector2(-w/2, -h/2),
+                new Vector2(w/2, -h/2),
+                new Vector2(w/2, h/2),
+                new Vector2(-w/2, h/2)
+            ];
+        } else if (this.prismType === "right-triangle") {
+            var w = this.size;
+            var h = this.size;
+            localVertices = [
+                new Vector2(-w/2, -h/2),  // vértice superior izquierdo (ángulo recto)
+                new Vector2(-w/2, h/2),   // vértice inferior izquierdo
+                new Vector2(w/2, h/2)     // vértice inferior derecho
+            ];
+        } else {
+            // triangular equilátero
+            var alt = this.size * Math.sqrt(3) / 2;
+            localVertices = [
+                new Vector2(0, -alt * 2/3),
+                new Vector2(-this.size/2, alt * 1/3),
+                new Vector2(this.size/2, alt * 1/3)
+            ];
+        }
+
         var cos = Math.cos(this.rotation);
         var sin = Math.sin(this.rotation);
         var vertices = [];
@@ -37,46 +66,40 @@ class Prism extends SceneObject {
     }
 
     /**
-     * Obtiene los 3 segmentos (aristas) del prisma
+     * Obtiene los segmentos (aristas) del prisma
      */
     getEdges() {
         var v = this.getVertices();
-        return [
-            { start: v[0], end: v[1] }, // Arista izquierda
-            { start: v[1], end: v[2] }, // Arista inferior
-            { start: v[2], end: v[0] }  // Arista derecha
-        ];
+        var edges = [];
+        for (var i = 0; i < v.length; i++) {
+            var next = (i + 1) % v.length;
+            edges.push({ start: v[i], end: v[next] });
+        }
+        return edges;
     }
 
     /**
      * Calcula la normal de un segmento apuntando hacia AFUERA del prisma
      */
     getEdgeNormal(edge) {
-        // Vector del segmento
         var dx = edge.end.x - edge.start.x;
         var dy = edge.end.y - edge.start.y;
         
-        // Normal perpendicular (rotada 90°)
         var nx = -dy;
         var ny = dx;
         
-        // Normalizar
         var len = Math.sqrt(nx * nx + ny * ny);
         if (len > 0) {
             nx /= len;
             ny /= len;
         }
         
-        // Verificar que apunte hacia afuera del prisma
-        // El centro del prisma es this.position
         var midX = (edge.start.x + edge.end.x) / 2;
         var midY = (edge.start.y + edge.end.y) / 2;
         
-        // Vector del centro al punto medio del segmento
         var toCenterX = this.position.x - midX;
         var toCenterY = this.position.y - midY;
         
-        // Si la normal apunta hacia el centro, invertirla
         if (nx * toCenterX + ny * toCenterY > 0) {
             nx = -nx;
             ny = -ny;
@@ -90,35 +113,45 @@ class Prism extends SceneObject {
         var z = r.camera.zoom;
         var vertices = this.getVertices();
 
-        // Relleno
         ctx.fillStyle = this.color + "44";
         ctx.beginPath();
         ctx.moveTo(vertices[0].x, vertices[0].y);
-        ctx.lineTo(vertices[1].x, vertices[1].y);
-        ctx.lineTo(vertices[2].x, vertices[2].y);
+        for (var i = 1; i < vertices.length; i++) {
+            ctx.lineTo(vertices[i].x, vertices[i].y);
+        }
         ctx.closePath();
         ctx.fill();
 
-        // Borde
         ctx.strokeStyle = this.color;
         ctx.lineWidth = 2 / z;
         ctx.stroke();
 
-        // Selección
         if (this.selected) {
+            var cx = 0, cy = 0;
+            var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            for (var i = 0; i < vertices.length; i++) {
+                cx += vertices[i].x;
+                cy += vertices[i].y;
+                if (vertices[i].x < minX) minX = vertices[i].x;
+                if (vertices[i].y < minY) minY = vertices[i].y;
+                if (vertices[i].x > maxX) maxX = vertices[i].x;
+                if (vertices[i].y > maxY) maxY = vertices[i].y;
+            }
+            cx /= vertices.length;
+            cy /= vertices.length;
+
             ctx.strokeStyle = "#2196F3";
             ctx.lineWidth = 1 / z;
             ctx.setLineDash([4 / z, 4 / z]);
-            var cx = (vertices[0].x + vertices[1].x + vertices[2].x) / 3;
-            var cy = (vertices[0].y + vertices[1].y + vertices[2].y) / 3;
-            ctx.strokeRect(cx - this.size/2 - 10, cy - this.size/2 - 10, this.size + 20, this.size + 20);
+            var pad = 10;
+            ctx.strokeRect(minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2);
             ctx.setLineDash([]);
 
             ctx.fillStyle = "#FFFFFF";
             ctx.font = (11 / z) + "px sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText("PRISMA", cx, cy - this.size/2 - 15 / z);
+            ctx.fillText(this.getShortName(), cx, minY - 15 / z);
         }
     }
 
@@ -133,7 +166,6 @@ class Prism extends SceneObject {
                 hit.edgeIndex = i;
                 hit.normal = this.getEdgeNormal(edge);
                 
-                // Asegurar que la normal apunte CONTRA el rayo
                 if (direction.x * hit.normal.x + direction.y * hit.normal.y > 0) {
                     hit.normal.x = -hit.normal.x;
                     hit.normal.y = -hit.normal.y;
@@ -175,16 +207,21 @@ class Prism extends SceneObject {
 
     containsPoint(p) {
         var vertices = this.getVertices();
-        return this.pointInTriangle(p, vertices[0], vertices[1], vertices[2]);
+        return this.pointInConvexPolygon(p, vertices);
     }
 
-    pointInTriangle(p, v1, v2, v3) {
-        var d1 = this.sign(p, v1, v2);
-        var d2 = this.sign(p, v2, v3);
-        var d3 = this.sign(p, v3, v1);
-        var hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
-        var hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
-        return !(hasNeg && hasPos);
+    pointInConvexPolygon(p, vertices) {
+        var n = vertices.length;
+        var sign = null;
+        for (var i = 0; i < n; i++) {
+            var v1 = vertices[i];
+            var v2 = vertices[(i + 1) % n];
+            var cross = this.sign(p, v1, v2);
+            if (cross === 0) continue;
+            if (sign === null) sign = cross > 0;
+            else if ((cross > 0) !== sign) return false;
+        }
+        return true;
     }
 
     sign(p1, p2, p3) {
@@ -192,12 +229,18 @@ class Prism extends SceneObject {
     }
 
     getShortName() {
-        return "PRISMA";
+        var names = {
+            "triangular": "TRIANG",
+            "right-triangle": "RECTO",
+            "plate": "LAMINA"
+        };
+        return names[this.prismType] || "PRISM";
     }
 
     toJSON() {
         return {
             type: this.type,
+            prismType: this.prismType,
             name: this.name,
             position: this.position.toJSON(),
             rotation: this.rotation,

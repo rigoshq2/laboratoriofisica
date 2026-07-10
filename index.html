@@ -2,13 +2,18 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>RIGO SCIENCE PLATFORM</title>
+    <title>LABORATORIO VIRTUAL DE FÍSICA GEOMÉTRICA</title>
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
     <div id="rspApp">
         <div id="rspHeader">
-            <h1>🔬 RIGO SCIENCE PLATFORM</h1>
+            <div class="header-left">
+                <h1>🔬 LABORATORIO VIRTUAL DE FÍSICA GEOMÉTRICA</h1>
+            </div>
+            <div class="header-right">
+                <span class="professor-label">Profesor: Rigoberto Hernández Quintero</span>
+            </div>
             <div class="status">
                 Kernel: <span id="statusKernel">--</span> |
                 App: <span id="statusApplication">--</span>
@@ -18,40 +23,43 @@
             <div id="rspSidebar">
                 <div class="sidebar-title"><strong>💡 Fuentes de luz</strong></div>
                 <div class="toolbar">
-                    <button data-tool="laser">🔴 Láser</button>
-                    <button data-tool="laser2">🔴 Láser 2x</button>
-                    <button data-tool="laser3">🔴 Láser 3x</button>
-                    <button data-tool="laser5">🔴 Láser 5x</button>
-                    <button data-tool="flashlight">💡 Linterna</button>
-                    <button data-tool="parallel">☀️ Haz Paralelo</button>
+                    <button data-tool="laser"><svg class="tool-icon" viewBox="0 0 20 20"><line x1="2" y1="10" x2="16" y2="10" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="10" r="1.5" fill="#ef4444"/></svg>Láser</button>
+                    <button data-tool="laser2"><svg class="tool-icon" viewBox="0 0 20 20"><line x1="2" y1="5" x2="16" y2="5" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="5" r="1.2" fill="#ef4444"/><line x1="2" y1="15" x2="16" y2="15" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="15" r="1.2" fill="#ef4444"/></svg>Láser 2x</button>
+                    <button data-tool="laser3"><svg class="tool-icon" viewBox="0 0 20 20"><line x1="2" y1="3" x2="16" y2="3" stroke="currentColor" stroke-width="1.2"/><circle cx="17" cy="3" r="1" fill="#ef4444"/><line x1="2" y1="10" x2="16" y2="10" stroke="currentColor" stroke-width="1.2"/><circle cx="17" cy="10" r="1" fill="#ef4444"/><line x1="2" y1="17" x2="16" y2="17" stroke="currentColor" stroke-width="1.2"/><circle cx="17" cy="17" r="1" fill="#ef4444"/></svg>Láser 3x</button>
+                    <button data-tool="laser5"><svg class="tool-icon" viewBox="0 0 20 20"><line x1="2" y1="2" x2="15" y2="2" stroke="currentColor" stroke-width="1"/><circle cx="16.5" cy="2" r="0.8" fill="#ef4444"/><line x1="2" y1="6" x2="15" y2="6" stroke="currentColor" stroke-width="1"/><circle cx="16.5" cy="6" r="0.8" fill="#ef4444"/><line x1="2" y1="10" x2="15" y2="10" stroke="currentColor" stroke-width="1"/><circle cx="16.5" cy="10" r="0.8" fill="#ef4444"/><line x1="2" y1="14" x2="15" y2="14" stroke="currentColor" stroke-width="1"/><circle cx="16.5" cy="14" r="0.8" fill="#ef4444"/><line x1="2" y1="18" x2="15" y2="18" stroke="currentColor" stroke-width="1"/><circle cx="16.5" cy="18" r="0.8" fill="#ef4444"/></svg>Láser 5x</button>
+                    <button data-tool="flashlight"><svg class="tool-icon" viewBox="0 0 20 20"><rect x="1" y="5" width="5" height="10" rx="1" fill="currentColor"/><polygon points="6,5 17,2 17,18 6,15" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="0.8"/></svg>Linterna</button>
+                    <button data-tool="parallel"><svg class="tool-icon" viewBox="0 0 20 20"><line x1="1" y1="4" x2="14" y2="4" stroke="currentColor" stroke-width="1.2"/><polygon points="14,1.5 18,4 14,6.5" fill="currentColor"/><line x1="1" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="1.2"/><polygon points="14,7.5 18,10 14,12.5" fill="currentColor"/><line x1="1" y1="16" x2="14" y2="16" stroke="currentColor" stroke-width="1.2"/><polygon points="14,13.5 18,16 14,18.5" fill="currentColor"/></svg>Haz Paralelo</button>
                 </div>
                 
                 <div class="sidebar-title"><strong>🧰 Objetos ópticos</strong></div>
                 <div class="toolbar">
-                    <button data-tool="mirror">🪞 Espejo Plano</button>
-                    <button data-tool="concave-mirror">🔵 Espejo Cóncavo</button>
-                    <button data-tool="convex-mirror">🔴 Espejo Convexo</button>
-                    <button data-tool="prism">🔺 Prisma</button>
+                    <button data-tool="mirror"><svg class="tool-icon" viewBox="0 0 20 20"><rect x="8" y="2" width="4" height="16" rx="1" fill="currentColor"/></svg>Espejo Plano</button>
+                    <button data-tool="concave-mirror"><svg class="tool-icon" viewBox="0 0 20 20"><path d="M10 3 Q4 10 10 17" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>Espejo Cóncavo</button>
+                    <button data-tool="convex-mirror"><svg class="tool-icon" viewBox="0 0 20 20"><path d="M7 3 Q14 10 7 17" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>Espejo Convexo</button>
+                    <button data-tool="triangular-prism"><svg class="tool-icon" viewBox="0 0 20 20"><polygon points="10,2 2,17 18,17" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.2"/></svg>Prisma Triangular</button>
+                    <button data-tool="right-triangle-prism"><svg class="tool-icon" viewBox="0 0 20 20"><polygon points="4,3 4,17 16,17" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.2"/></svg>Prisma Recto</button>
+                    <button data-tool="plate-prism"><svg class="tool-icon" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.2" rx="0.5"/></svg>Lámina Caras Paral.</button>
                 </div>
                 
                 <div class="sidebar-title"><strong>🔵 Lentes Convergentes</strong></div>
                 <div class="toolbar">
-                    <button data-tool="biconvex">🔵 Biconvexa</button>
-                    <button data-tool="plano-convex">🔵 Plano-Convexa</button>
-                    <button data-tool="convex-meniscus">🔵 Menisco Conv.</button>
+                    <button data-tool="biconvex"><svg class="tool-icon" viewBox="0 0 20 20"><path d="M7 3 Q0 10 7 17 L13 17 Q20 10 13 3 Z" fill="#4FC3F7" opacity="0.3" stroke="#4FC3F7" stroke-width="1.2"/></svg>Biconvexa</button>
+                    <button data-tool="plano-convex"><svg class="tool-icon" viewBox="0 0 20 20"><path d="M7 3 L7 17 L13 17 Q20 10 13 3 Z" fill="#4FC3F7" opacity="0.3" stroke="#4FC3F7" stroke-width="1.2"/></svg>Plano-Convexa</button>
+                    <button data-tool="convex-meniscus"><svg class="tool-icon" viewBox="0 0 20 20"><path d="M7 3 Q0 10 7 17 L13 17 Q11 10 13 3 Z" fill="#4FC3F7" opacity="0.3" stroke="#4FC3F7" stroke-width="1.2"/></svg>Menisco Convexa.</button>
                 </div>
                 
                 <div class="sidebar-title"><strong>🟠 Lentes Divergentes</strong></div>
                 <div class="toolbar">
-                    <button data-tool="biconcave">🟠 Bicóncava</button>
-                    <button data-tool="plano-concave">🟠 Plano-Cóncava</button>
-                    <button data-tool="concave-meniscus">🟠 Menisco Cónc.</button>
+                    <button data-tool="biconcave"><svg class="tool-icon" viewBox="0 0 20 20"><path d="M7 4 Q13 10 7 16 L13 16 Q7 10 13 4 Z" fill="#FFAB91" opacity="0.3" stroke="#FFAB91" stroke-width="1.2"/></svg>Bicóncava</button>
+                    <button data-tool="plano-concave"><svg class="tool-icon" viewBox="0 0 20 20"><path d="M7 4 L7 16 L13 16 Q7 10 13 4 Z" fill="#FFAB91" opacity="0.3" stroke="#FFAB91" stroke-width="1.2"/></svg>Plano-Cóncava</button>
+                    <button data-tool="concave-meniscus"><svg class="tool-icon" viewBox="0 0 20 20"><path d="M7 3 Q14 10 7 17 L13 17 Q16 10 13 3 Z" fill="#FFAB91" opacity="0.3" stroke="#FFAB91" stroke-width="1.2"/></svg>Menisco Cóncava.</button>
                 </div>
                 
                 <div class="sidebar-title"><strong>🛠️ Herramientas</strong></div>
                 <div class="toolbar">
-                    <button data-tool="blocker">⚫ Bloqueador</button>
-                    <button data-tool="detector">🟢 Detector</button>
+                    <button data-tool="blocker"><svg class="tool-icon" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="currentColor"/></svg>Bloqueador</button>
+                    <button data-tool="detector"><svg class="tool-icon" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" fill="#00E676" opacity="0.3" stroke="#00E676" stroke-width="1.5"/><circle cx="10" cy="10" r="2" fill="#00E676"/></svg>Detector</button>
+                    <button data-tool="protractor"><svg class="tool-icon" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="10" y1="10" x2="18" y2="10" stroke="#ff4444" stroke-width="1.5"/><polygon points="17,8 19,10 17,12" fill="#ff4444"/></svg>Transportador</button>
                     <button id="btnSave" class="full">💾 Guardar</button>
                     <button id="btnLoad" class="full">📂 Cargar</button>
                     <button id="btnClear" class="full">🗑️ Limpiar escena</button>
@@ -104,6 +112,7 @@
     <script src="optics/CurvedMirror.js"></script>
     <script src="optics/Lens.js"></script>
     <script src="optics/Prism.js"></script>
+    <script src="optics/Protractor.js"></script>
     <script src="optics/Blocker.js"></script>
     <script src="optics/Detector.js"></script>
     
